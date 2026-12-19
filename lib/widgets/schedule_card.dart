@@ -9,12 +9,14 @@ class ScheduleCard extends StatelessWidget {
   final Schedule schedule;
   final bool showOwner;
   final VoidCallback onTap;
+  final EdgeInsetsGeometry margin;
 
   const ScheduleCard({
     super.key,
     required this.schedule,
     required this.showOwner,
     required this.onTap,
+    this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
   });
 
   static IconData iconFor(String type) {
@@ -35,7 +37,7 @@ class ScheduleCard extends StatelessWidget {
     final when =
         '${formatTanggal(schedule.dateTime)} • ${formatJam(schedule.dateTime)}';
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: margin,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
         onTap: onTap,
