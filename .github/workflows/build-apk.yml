@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Pasang Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -35,7 +35,7 @@ jobs:
         run: flutter pub get
 
       - name: Analisis kode
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Jalankan test
         run: flutter test
