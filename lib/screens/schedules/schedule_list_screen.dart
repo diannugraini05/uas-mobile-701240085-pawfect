@@ -11,8 +11,22 @@ import '../../widgets/schedule_card.dart';
 import '../../widgets/state_views.dart';
 import 'schedule_detail_screen.dart';
 
-class ScheduleListScreen extends StatelessWidget {
+class ScheduleListScreen extends StatefulWidget {
   const ScheduleListScreen({super.key});
+
+  @override
+  State<ScheduleListScreen> createState() => _ScheduleListScreenState();
+}
+
+class _ScheduleListScreenState extends State<ScheduleListScreen> {
+  static const String _all = 'Semua';
+  String _typeFilter = _all;
+
+  bool get _filtering => _typeFilter != _all;
+
+  List<Schedule> _apply(List<Schedule> source) => _filtering
+      ? source.where((s) => s.type == _typeFilter).toList()
+      : source;
 
   Widget _list(
     BuildContext context,
@@ -23,13 +37,14 @@ class ScheduleListScreen extends StatelessWidget {
   }) {
     if (data.isEmpty) {
       return EmptyView(
-        icon: Icons.calendar_month,
-        title: emptyTitle,
-        message: emptyMessage,
+        icon: _filtering ? Icons.search_off : Icons.calendar_month,
+        title: _filtering ? 'Tidak ada hasil' : emptyTitle,
+        message:
+            _filtering ? 'Tidak ada jadwal jenis $_typeFilter.' : emptyMessage,
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 8, bottom: 96),
+      padding: const EdgeInsets.only(top: 4, bottom: 96),
       itemCount: data.length,
       itemBuilder: (context, i) {
         final item = data[i];
@@ -44,6 +59,26 @@ class ScheduleListScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _filterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          for (final type in [_all, ...Schedule.types])
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(type),
+                selected: _typeFilter == type,
+                onSelected: (_) => setState(() => _typeFilter = type),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -70,7 +105,7 @@ class ScheduleListScreen extends StatelessWidget {
           children: [
             _list(
               context,
-              provider.upcoming,
+              _apply(provider.upcoming),
               user,
               emptyTitle: 'Belum ada jadwal',
               emptyMessage: user.isOwner
@@ -79,7 +114,7 @@ class ScheduleListScreen extends StatelessWidget {
             ),
             _list(
               context,
-              provider.history,
+              _apply(provider.history),
               user,
               emptyTitle: 'Belum ada riwayat',
               emptyMessage:
@@ -99,6 +134,7 @@ class ScheduleListScreen extends StatelessWidget {
             indicatorColor: AppTheme.pink,
             tabs: [Tab(text: 'Jadwal'), Tab(text: 'Riwayat')],
           ),
+          if (provider.state == LoadState.loaded) _filterChips(),
           Expanded(child: body),
         ],
       ),
