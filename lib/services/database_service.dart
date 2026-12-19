@@ -169,6 +169,23 @@ class DatabaseService {
     return rows.map(Schedule.fromMap).toList();
   }
 
+  /// Jadwal beserta nama hewan dan nama pemilik (JOIN).
+  /// [ownerId] null = semua jadwal (untuk pemilik toko).
+  Future<List<Schedule>> getSchedulesDetailed({int? ownerId}) async {
+    final db = await database;
+    final where = ownerId == null ? '' : 'WHERE p.owner_id = ?';
+    final args = ownerId == null ? <Object?>[] : <Object?>[ownerId];
+    final rows = await db.rawQuery('''
+      SELECT s.*, p.name AS pet_name, u.name AS owner_name
+      FROM schedules s
+      JOIN pets p ON p.id = s.pet_id
+      JOIN users u ON u.id = p.owner_id
+      $where
+      ORDER BY s.date_time ASC
+    ''', args);
+    return rows.map(Schedule.fromMap).toList();
+  }
+
   Future<int> insertSchedule(Schedule s) async {
     final db = await database;
     return db.insert('schedules', s.toMap()..remove('id'));
